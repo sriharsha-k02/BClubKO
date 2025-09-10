@@ -50,7 +50,7 @@
 
         .team-inputs {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: 1fr 1fr;
             gap: 15px;
             margin-bottom: 20px;
         }
@@ -152,6 +152,16 @@
         .match.completed {
             background: #d4edda;
             border-color: #28a745;
+        }
+
+        .game-number {
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
         }
 
         .team {
@@ -266,35 +276,35 @@
             <div class="team-inputs">
                 <div class="team-input">
                     <label>Team 1:</label>
-                    <input type="text" id="team1" placeholder="Enter team name">
+                    <input type="text" id="team1" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 2:</label>
-                    <input type="text" id="team2" placeholder="Enter team name">
+                    <input type="text" id="team2" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 3:</label>
-                    <input type="text" id="team3" placeholder="Enter team name">
+                    <input type="text" id="team3" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 4:</label>
-                    <input type="text" id="team4" placeholder="Enter team name">
+                    <input type="text" id="team4" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 5:</label>
-                    <input type="text" id="team5" placeholder="Enter team name">
+                    <input type="text" id="team5" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 6:</label>
-                    <input type="text" id="team6" placeholder="Enter team name">
+                    <input type="text" id="team6" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 7:</label>
-                    <input type="text" id="team7" placeholder="Enter team name">
+                    <input type="text" id="team7" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
                 <div class="team-input">
                     <label>Team 8:</label>
-                    <input type="text" id="team8" placeholder="Enter team name">
+                    <input type="text" id="team8" placeholder="Enter team name" onchange="saveTeamNames()">
                 </div>
             </div>
             <button class="btn btn-primary" onclick="startTournament()">Start Tournament</button>
@@ -343,6 +353,176 @@
         let semiResults = [];
         let currentSemiFormat = 0;
 
+        // Load saved data on page load
+        window.onload = function() {
+            loadTournamentData();
+        };
+
+        // Save data to sessionStorage for persistence across refreshes
+        function saveTournamentData() {
+            const tournamentData = {
+                teams: teams,
+                quarterResults: quarterResults,
+                semiResults: semiResults,
+                currentSemiFormat: currentSemiFormat,
+                quarterScores: getQuarterScores(),
+                semiScores: getSemiScores(),
+                finalScore: getFinalScore(),
+                tournamentWinner: document.getElementById('winnerName').textContent,
+                tournamentStarted: !document.getElementById('tournament-section').classList.contains('hidden')
+            };
+            
+            // Store in a script tag that persists
+            let dataScript = document.getElementById('tournament-data');
+            if (!dataScript) {
+                dataScript = document.createElement('script');
+                dataScript.id = 'tournament-data';
+                dataScript.type = 'application/json';
+                document.head.appendChild(dataScript);
+            }
+            dataScript.textContent = JSON.stringify(tournamentData);
+        }
+
+        function saveTeamNames() {
+            // Save team names as they're entered
+            for (let i = 1; i <= 8; i++) {
+                const teamName = document.getElementById(`team${i}`).value.trim();
+                if (teamName) {
+                    teams[i] = teamName;
+                }
+            }
+            saveTournamentData();
+        }
+
+        function getQuarterScores() {
+            const scores = [];
+            for (let i = 0; i < 4; i++) {
+                const score1Element = document.getElementById(`q${i}_score1`);
+                const score2Element = document.getElementById(`q${i}_score2`);
+                if (score1Element && score2Element) {
+                    scores.push({
+                        score1: score1Element.value || '',
+                        score2: score2Element.value || ''
+                    });
+                } else {
+                    scores.push({ score1: '', score2: '' });
+                }
+            }
+            return scores;
+        }
+
+        function getSemiScores() {
+            const scores = [];
+            for (let i = 0; i < 2; i++) {
+                const score1Element = document.getElementById(`s${i}_score1`);
+                const score2Element = document.getElementById(`s${i}_score2`);
+                if (score1Element && score2Element) {
+                    scores.push({
+                        score1: score1Element.value || '',
+                        score2: score2Element.value || ''
+                    });
+                } else {
+                    scores.push({ score1: '', score2: '' });
+                }
+            }
+            return scores;
+        }
+
+        function getFinalScore() {
+            const score1Element = document.getElementById(`f_score1`);
+            const score2Element = document.getElementById(`f_score2`);
+            if (score1Element && score2Element) {
+                return {
+                    score1: score1Element.value || '',
+                    score2: score2Element.value || ''
+                };
+            }
+            return { score1: '', score2: '' };
+        }
+
+        function loadTournamentData() {
+            const dataScript = document.getElementById('tournament-data');
+            if (dataScript && dataScript.textContent) {
+                try {
+                    const data = JSON.parse(dataScript.textContent);
+                    teams = data.teams || {};
+                    quarterResults = data.quarterResults || [];
+                    semiResults = data.semiResults || [];
+                    currentSemiFormat = data.currentSemiFormat || 0;
+
+                    // Restore team inputs
+                    for (let i = 1; i <= 8; i++) {
+                        if (teams[i]) {
+                            document.getElementById(`team${i}`).value = teams[i];
+                        }
+                    }
+
+                    // If tournament was in progress, restore it
+                    if (data.tournamentStarted && Object.keys(teams).length === 8) {
+                        document.getElementById('tournament-section').classList.remove('hidden');
+                        createQuarterFinals();
+                        
+                        // Restore quarter scores
+                        if (data.quarterScores) {
+                            setTimeout(() => {
+                                data.quarterScores.forEach((scoreData, index) => {
+                                    if (scoreData.score1) document.getElementById(`q${index}_score1`).value = scoreData.score1;
+                                    if (scoreData.score2) document.getElementById(`q${index}_score2`).value = scoreData.score2;
+                                    if (scoreData.score1 && scoreData.score2) {
+                                        updateQuarterMatch(index, true);
+                                    }
+                                });
+                            }, 100);
+                        }
+                        
+                        if (currentSemiFormat > 0) {
+                            setTimeout(() => {
+                                setSemiFinals(currentSemiFormat);
+                                
+                                // Restore semi scores
+                                if (data.semiScores) {
+                                    setTimeout(() => {
+                                        data.semiScores.forEach((scoreData, index) => {
+                                            if (scoreData.score1) document.getElementById(`s${index}_score1`).value = scoreData.score1;
+                                            if (scoreData.score2) document.getElementById(`s${index}_score2`).value = scoreData.score2;
+                                            if (scoreData.score1 && scoreData.score2) {
+                                                updateSemiMatch(index, true);
+                                            }
+                                        });
+                                    }, 200);
+                                }
+                                
+                                if (semiResults.filter(r => r).length === 2) {
+                                    setTimeout(() => {
+                                        createFinal();
+                                        
+                                        // Restore final score
+                                        if (data.finalScore) {
+                                            setTimeout(() => {
+                                                if (data.finalScore.score1) document.getElementById(`f_score1`).value = data.finalScore.score1;
+                                                if (data.finalScore.score2) document.getElementById(`f_score2`).value = data.finalScore.score2;
+                                                if (data.finalScore.score1 && data.finalScore.score2) {
+                                                    updateFinal(true);
+                                                }
+                                                
+                                                // Restore winner
+                                                if (data.tournamentWinner) {
+                                                    document.getElementById('winnerName').textContent = data.tournamentWinner;
+                                                    document.getElementById('winner').classList.remove('hidden');
+                                                }
+                                            }, 300);
+                                        }
+                                    }, 400);
+                                }
+                            }, 200);
+                        }
+                    }
+                } catch (e) {
+                    console.log('No valid saved data found');
+                }
+            }
+        }
+
         function startTournament() {
             // Get team names
             teams = {};
@@ -368,6 +548,9 @@
             
             // Hide winner announcement
             document.getElementById('winner').classList.add('hidden');
+            
+            // Save tournament state
+            saveTournamentData();
         }
 
         function createQuarterFinals() {
@@ -382,6 +565,9 @@
                 const matchDiv = document.createElement('div');
                 matchDiv.className = 'match';
                 matchDiv.innerHTML = `
+                    <div class="game-number">
+                        Quarterfinal ${index + 1}
+                    </div>
                     <div class="team">
                         <span class="team-name" id="q${index}_team1">${teams[match[0]]}</span>
                         <input type="number" class="score-input" id="q${index}_score1" min="0" onchange="updateQuarterMatch(${index})">
@@ -396,7 +582,7 @@
             });
         }
 
-        function updateQuarterMatch(matchIndex) {
+        function updateQuarterMatch(matchIndex, skipSave = false) {
             const score1 = parseInt(document.getElementById(`q${matchIndex}_score1`).value) || 0;
             const score2 = parseInt(document.getElementById(`q${matchIndex}_score2`).value) || 0;
             
@@ -425,6 +611,7 @@
                 matchElement.classList.remove('completed');
                 quarterResults[matchIndex] = null;
                 checkQuarterCompletion();
+                if (!skipSave) saveTournamentData();
                 return;
             }
 
@@ -432,6 +619,7 @@
             matchElement.classList.add('completed');
             
             checkQuarterCompletion();
+            if (!skipSave) saveTournamentData();
         }
 
         function getTeamNumberByName(name) {
@@ -503,6 +691,9 @@
                 const matchDiv = document.createElement('div');
                 matchDiv.className = 'match';
                 matchDiv.innerHTML = `
+                    <div class="game-number">
+                        Semifinal ${index + 1}
+                    </div>
                     <div class="team">
                         <span class="team-name" id="s${index}_team1">${match[0]}</span>
                         <input type="number" class="score-input" id="s${index}_score1" min="0" onchange="updateSemiMatch(${index})">
@@ -518,9 +709,10 @@
 
             // Clear final
             document.getElementById('final').innerHTML = '';
+            saveTournamentData();
         }
 
-        function updateSemiMatch(matchIndex) {
+        function updateSemiMatch(matchIndex, skipSave = false) {
             const score1 = parseInt(document.getElementById(`s${matchIndex}_score1`).value) || 0;
             const score2 = parseInt(document.getElementById(`s${matchIndex}_score2`).value) || 0;
             
@@ -547,6 +739,7 @@
                 matchElement.classList.remove('completed');
                 semiResults[matchIndex] = null;
                 checkSemiCompletion();
+                if (!skipSave) saveTournamentData();
                 return;
             }
 
@@ -554,6 +747,7 @@
             matchElement.classList.add('completed');
             
             checkSemiCompletion();
+            if (!skipSave) saveTournamentData();
         }
 
         function checkSemiCompletion() {
@@ -571,7 +765,7 @@
             const finalDiv = document.createElement('div');
             finalDiv.className = 'match';
             finalDiv.innerHTML = `
-                <div style="text-align: center; font-weight: bold; color: #667eea; margin-bottom: 10px; font-size: 14px;">
+                <div class="game-number">
                     Final
                 </div>
                 <div class="team">
@@ -586,9 +780,10 @@
             `;
             final.innerHTML = '';
             final.appendChild(finalDiv);
+            saveTournamentData();
         }
 
-        function updateFinal() {
+        function updateFinal(skipSave = false) {
             const score1 = parseInt(document.getElementById('f_score1').value) || 0;
             const score2 = parseInt(document.getElementById('f_score2').value) || 0;
             
@@ -614,6 +809,7 @@
                 team2Element.classList.remove('winner');
                 matchElement.classList.remove('completed');
                 document.getElementById('winner').classList.add('hidden');
+                if (!skipSave) saveTournamentData();
                 return;
             }
 
@@ -622,6 +818,7 @@
             // Show winner
             document.getElementById('winnerName').textContent = winner;
             document.getElementById('winner').classList.remove('hidden');
+            if (!skipSave) saveTournamentData();
         }
 
         function resetTournament() {
@@ -640,7 +837,10 @@
             currentSemiFormat = 0;
             
             // Clear saved data
-            window.tournamentData = null;
+            const dataScript = document.getElementById('tournament-data');
+            if (dataScript) {
+                dataScript.remove();
+            }
         }
     </script>
 </body>
