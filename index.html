@@ -1,847 +1,275 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Badminton Tournament - Knockout System</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Badminton Tournament - Knockout System</title>
+  <style>
+    /* — your existing CSS — */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    .setup-section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+      border-left: 5px solid #667eea;
+    }
+    .setup-section h2 { margin-bottom: 20px; color: #333; }
+    .team-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .team-input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-input label {
+      font-weight: bold;
+      min-width: 70px;
+      color: #555;
+    }
+    .team-input input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    .team-input input:focus { outline: none; border-color: #667eea; }
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 5px;
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+    .tournament-bracket {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+      align-items: start;
+    }
+    .round {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .round h3 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #667eea;
+    }
+    .match {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      transition: all 0.3s;
+    }
+    .match:hover { border-color: #667eea; transform: translateY(-2px); }
+    .match.completed {
+      background: #d4edda;
+      border-color: #28a745;
+    }
+    .game-number {
+      text-align: center;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 5px;
+    }
+    .team {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .team:last-child { border-bottom: none; }
+    .team-name {
+      font-weight: bold;
+      color: #333;
+      flex: 1;
+    }
+    .team-name.winner { color: #28a745; }
+    .score-input {
+      width: 50px;
+      padding: 5px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      text-align: center;
+      margin-left: 10px;
+    }
+    .vs {
+      text-align: center;
+      font-weight: bold;
+      color: #667eea;
+      margin: 10px 0;
+    }
+    .semi-controls {
+      text-align: center;
+      margin: 20px 0;
+      padding: 20px;
+      background: #fff3cd;
+      border-radius: 10px;
+      border: 2px solid #ffeaa7;
+    }
+    .semi-controls h4 { margin-bottom: 15px; color: #333; }
+    .reset-btn {
+      background: #dc3545;
+      color: white;
+      margin-top: 20px;
+    }
+    .reset-btn:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+    .winner-announcement {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+      border-radius: 15px;
+      margin-top: 30px;
+      box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+    }
+    .winner-announcement h2 {
+      font-size: 2.5em;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .hidden { display: none; }
 
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 30px;
-            font-size: 2.5em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .setup-section {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            border-left: 5px solid #667eea;
-        }
-
-        .setup-section h2 {
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        .team-inputs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .team-input {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .team-input label {
-            font-weight: bold;
-            min-width: 70px;
-            color: #555;
-        }
-
-        .team-input input {
-            flex: 1;
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-
-        .team-input input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin: 5px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background: #5a6268;
-            transform: translateY(-2px);
-        }
-
-        .tournament-bracket {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 30px;
-            margin-top: 30px;
-            align-items: start;
-        }
-
-        .round {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
-
-        .round h3 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #333;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #667eea;
-        }
-
-        .match {
-            background: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 15px;
-            transition: all 0.3s;
-        }
-
-        .match:hover {
-            border-color: #667eea;
-            transform: translateY(-2px);
-        }
-
-        .match.completed {
-            background: #d4edda;
-            border-color: #28a745;
-        }
-
-        .game-number {
-            text-align: center;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 14px;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 5px;
-        }
-
-        .team {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        .team:last-child {
-            border-bottom: none;
-        }
-
-        .team-name {
-            font-weight: bold;
-            color: #333;
-            flex: 1;
-        }
-
-        .team-name.winner {
-            color: #28a745;
-        }
-
-        .score-input {
-            width: 50px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            text-align: center;
-            margin-left: 10px;
-        }
-
-        .vs {
-            text-align: center;
-            font-weight: bold;
-            color: #667eea;
-            margin: 10px 0;
-        }
-
-        .semi-controls {
-            text-align: center;
-            margin: 20px 0;
-            padding: 20px;
-            background: #fff3cd;
-            border-radius: 10px;
-            border: 2px solid #ffeaa7;
-        }
-
-        .semi-controls h4 {
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .reset-btn {
-            background: #dc3545;
-            color: white;
-            margin-top: 20px;
-        }
-
-        .reset-btn:hover {
-            background: #c82333;
-            transform: translateY(-2px);
-        }
-
-        .winner-announcement {
-            text-align: center;
-            padding: 30px;
-            background: linear-gradient(45deg, #28a745, #20c997);
-            color: white;
-            border-radius: 15px;
-            margin-top: 30px;
-            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
-        }
-
-        .winner-announcement h2 {
-            font-size: 2.5em;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            .tournament-bracket {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            
-            .team-inputs {
-                grid-template-columns: 1fr;
-            }
-            
-            h1 {
-                font-size: 2em;
-            }
-            
-            .container {
-                padding: 15px;
-            }
-        }
-    </style>
+    @media (max-width: 768px) {
+      .tournament-bracket { grid-template-columns: 1fr; gap: 20px; }
+      .team-inputs { grid-template-columns: 1fr; }
+      h1 { font-size: 2em; }
+      .container { padding: 15px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🏸 Badminton Tournament</h1>
-        
-        <div class="setup-section">
-            <h2>Team Setup</h2>
-            <div class="team-inputs">
-                <div class="team-input">
-                    <label>Team 1:</label>
-                    <input type="text" id="team1" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 2:</label>
-                    <input type="text" id="team2" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 3:</label>
-                    <input type="text" id="team3" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 4:</label>
-                    <input type="text" id="team4" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 5:</label>
-                    <input type="text" id="team5" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 6:</label>
-                    <input type="text" id="team6" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 7:</label>
-                    <input type="text" id="team7" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-                <div class="team-input">
-                    <label>Team 8:</label>
-                    <input type="text" id="team8" placeholder="Enter team name" onchange="saveTeamNames()">
-                </div>
-            </div>
-            <button class="btn btn-primary" onclick="startTournament()">Start Tournament</button>
-            <button class="btn btn-secondary reset-btn" onclick="resetTournament()">Reset Tournament</button>
+  <div class="container">
+    <h1>🏸 Badminton Tournament</h1>
+
+    <div class="setup-section">
+      <h2>Team Setup</h2>
+      <div class="team-inputs">
+        <div class="team-input">
+          <label>Team 1:</label>
+          <input type="text" id="team1" placeholder="Enter team name"/>
         </div>
-
-        <div id="tournament-section" class="hidden">
-            <div class="tournament-bracket">
-                <div class="round">
-                    <h3>Quarter Finals</h3>
-                    <div id="quarterFinals">
-                        <!-- Quarter final matches will be populated here -->
-                    </div>
-                </div>
-
-                <div class="round">
-                    <h3>Semi Finals</h3>
-                    <div class="semi-controls">
-                        <h4>Semi Final Matchup:</h4>
-                        <button class="btn btn-secondary" id="semiOption1" onclick="setSemiFinals(1)">1st vs 3rd, 2nd vs 4th</button>
-                        <button class="btn btn-secondary" id="semiOption2" onclick="setSemiFinals(2)">1st vs 4th, 2nd vs 3rd</button>
-                    </div>
-                    <div id="semiFinals">
-                        <!-- Semi final matches will be populated here -->
-                    </div>
-                </div>
-
-                <div class="round">
-                    <h3>Final</h3>
-                    <div id="final">
-                        <!-- Final match will be populated here -->
-                    </div>
-                </div>
-            </div>
-
-            <div id="winner" class="winner-announcement hidden">
-                <h2>🏆 Tournament Winner!</h2>
-                <p id="winnerName"></p>
-            </div>
+        <div class="team-input">
+          <label>Team 2:</label>
+          <input type="text" id="team2" placeholder="Enter team name"/>
         </div>
+        <div class="team-input">
+          <label>Team 3:</label>
+          <input type="text" id="team3" placeholder="Enter team name"/>
+        </div>
+        <div class="team-input">
+          <label>Team 4:</label>
+          <input type="text" id="team4" placeholder="Enter team name"/>
+        </div>
+        <div class="team-input">
+          <label>Team 5:</label>
+          <input type="text" id="team5" placeholder="Enter team name"/>
+        </div>
+        <div class="team-input">
+          <label>Team 6:</label>
+          <input type="text" id="team6" placeholder="Enter team name"/>
+        </div>
+        <div class="team-input">
+          <label>Team 7:</label>
+          <input type="text" id="team7" placeholder="Enter team name"/>
+        </div>
+        <div class="team-input">
+          <label>Team 8:</label>
+          <input type="text" id="team8" placeholder="Enter team name"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startTournament()">Start Tournament</button>
+      <button class="btn btn-secondary reset-btn" onclick="resetTournament()">Reset Tournament</button>
     </div>
 
-    <script>
-        let teams = {};
-        let quarterResults = [];
-        let semiResults = [];
-        let currentSemiFormat = 0;
+    <div id="tournament-section" class="hidden">
+      <div class="tournament-bracket">
+        <div class="round">
+          <h3>Quarter Finals</h3>
+          <div id="quarterFinals"></div>
+        </div>
+        <div class="round">
+          <h3>Semi Finals</h3>
+          <div class="semi-controls">
+            <h4>Semi Final Matchup:</h4>
+            <button class="btn btn-secondary" id="semiOption1" onclick="setSemiFinals(1)" disabled>1st vs 3rd, 2nd vs 4th</button>
+            <button class="btn btn-secondary" id="semiOption2" onclick="setSemiFinals(2)" disabled>1st vs 4th, 2nd vs 3rd</button>
+          </div>
+          <div id="semiFinals"></div>
+        </div>
+        <div class="round">
+          <h3>Final</h3>
+          <div id="final"></div>
+        </div>
+      </div>
+      <div id="winner" class="winner-announcement hidden">
+        <h2>🏆 Tournament Winner!</h2>
+        <p id="winnerName"></p>
+      </div>
+    </div>
+  </div>
 
-        // Load saved data on page load
-        window.onload = function() {
-            loadTournamentData();
-        };
-
-        // Save data to sessionStorage for persistence across refreshes
-        function saveTournamentData() {
-            const tournamentData = {
-                teams: teams,
-                quarterResults: quarterResults,
-                semiResults: semiResults,
-                currentSemiFormat: currentSemiFormat,
-                quarterScores: getQuarterScores(),
-                semiScores: getSemiScores(),
-                finalScore: getFinalScore(),
-                tournamentWinner: document.getElementById('winnerName').textContent,
-                tournamentStarted: !document.getElementById('tournament-section').classList.contains('hidden')
-            };
-            
-            // Store in a script tag that persists
-            let dataScript = document.getElementById('tournament-data');
-            if (!dataScript) {
-                dataScript = document.createElement('script');
-                dataScript.id = 'tournament-data';
-                dataScript.type = 'application/json';
-                document.head.appendChild(dataScript);
-            }
-            dataScript.textContent = JSON.stringify(tournamentData);
-        }
-
-        function saveTeamNames() {
-            // Save team names as they're entered
-            for (let i = 1; i <= 8; i++) {
-                const teamName = document.getElementById(`team${i}`).value.trim();
-                if (teamName) {
-                    teams[i] = teamName;
-                }
-            }
-            saveTournamentData();
-        }
-
-        function getQuarterScores() {
-            const scores = [];
-            for (let i = 0; i < 4; i++) {
-                const score1Element = document.getElementById(`q${i}_score1`);
-                const score2Element = document.getElementById(`q${i}_score2`);
-                if (score1Element && score2Element) {
-                    scores.push({
-                        score1: score1Element.value || '',
-                        score2: score2Element.value || ''
-                    });
-                } else {
-                    scores.push({ score1: '', score2: '' });
-                }
-            }
-            return scores;
-        }
-
-        function getSemiScores() {
-            const scores = [];
-            for (let i = 0; i < 2; i++) {
-                const score1Element = document.getElementById(`s${i}_score1`);
-                const score2Element = document.getElementById(`s${i}_score2`);
-                if (score1Element && score2Element) {
-                    scores.push({
-                        score1: score1Element.value || '',
-                        score2: score2Element.value || ''
-                    });
-                } else {
-                    scores.push({ score1: '', score2: '' });
-                }
-            }
-            return scores;
-        }
-
-        function getFinalScore() {
-            const score1Element = document.getElementById(`f_score1`);
-            const score2Element = document.getElementById(`f_score2`);
-            if (score1Element && score2Element) {
-                return {
-                    score1: score1Element.value || '',
-                    score2: score2Element.value || ''
-                };
-            }
-            return { score1: '', score2: '' };
-        }
-
-        function loadTournamentData() {
-            const dataScript = document.getElementById('tournament-data');
-            if (dataScript && dataScript.textContent) {
-                try {
-                    const data = JSON.parse(dataScript.textContent);
-                    teams = data.teams || {};
-                    quarterResults = data.quarterResults || [];
-                    semiResults = data.semiResults || [];
-                    currentSemiFormat = data.currentSemiFormat || 0;
-
-                    // Restore team inputs
-                    for (let i = 1; i <= 8; i++) {
-                        if (teams[i]) {
-                            document.getElementById(`team${i}`).value = teams[i];
-                        }
-                    }
-
-                    // If tournament was in progress, restore it
-                    if (data.tournamentStarted && Object.keys(teams).length === 8) {
-                        document.getElementById('tournament-section').classList.remove('hidden');
-                        createQuarterFinals();
-                        
-                        // Restore quarter scores
-                        if (data.quarterScores) {
-                            setTimeout(() => {
-                                data.quarterScores.forEach((scoreData, index) => {
-                                    if (scoreData.score1) document.getElementById(`q${index}_score1`).value = scoreData.score1;
-                                    if (scoreData.score2) document.getElementById(`q${index}_score2`).value = scoreData.score2;
-                                    if (scoreData.score1 && scoreData.score2) {
-                                        updateQuarterMatch(index, true);
-                                    }
-                                });
-                            }, 100);
-                        }
-                        
-                        if (currentSemiFormat > 0) {
-                            setTimeout(() => {
-                                setSemiFinals(currentSemiFormat);
-                                
-                                // Restore semi scores
-                                if (data.semiScores) {
-                                    setTimeout(() => {
-                                        data.semiScores.forEach((scoreData, index) => {
-                                            if (scoreData.score1) document.getElementById(`s${index}_score1`).value = scoreData.score1;
-                                            if (scoreData.score2) document.getElementById(`s${index}_score2`).value = scoreData.score2;
-                                            if (scoreData.score1 && scoreData.score2) {
-                                                updateSemiMatch(index, true);
-                                            }
-                                        });
-                                    }, 200);
-                                }
-                                
-                                if (semiResults.filter(r => r).length === 2) {
-                                    setTimeout(() => {
-                                        createFinal();
-                                        
-                                        // Restore final score
-                                        if (data.finalScore) {
-                                            setTimeout(() => {
-                                                if (data.finalScore.score1) document.getElementById(`f_score1`).value = data.finalScore.score1;
-                                                if (data.finalScore.score2) document.getElementById(`f_score2`).value = data.finalScore.score2;
-                                                if (data.finalScore.score1 && data.finalScore.score2) {
-                                                    updateFinal(true);
-                                                }
-                                                
-                                                // Restore winner
-                                                if (data.tournamentWinner) {
-                                                    document.getElementById('winnerName').textContent = data.tournamentWinner;
-                                                    document.getElementById('winner').classList.remove('hidden');
-                                                }
-                                            }, 300);
-                                        }
-                                    }, 400);
-                                }
-                            }, 200);
-                        }
-                    }
-                } catch (e) {
-                    console.log('No valid saved data found');
-                }
-            }
-        }
-
-        function startTournament() {
-            // Get team names
-            teams = {};
-            for (let i = 1; i <= 8; i++) {
-                const teamName = document.getElementById(`team${i}`).value.trim();
-                if (!teamName) {
-                    alert(`Please enter name for Team ${i}`);
-                    return;
-                }
-                teams[i] = teamName;
-            }
-
-            // Reset results
-            quarterResults = [];
-            semiResults = [];
-            currentSemiFormat = 0;
-
-            // Show tournament section
-            document.getElementById('tournament-section').classList.remove('hidden');
-            
-            // Create quarter finals
-            createQuarterFinals();
-            
-            // Hide winner announcement
-            document.getElementById('winner').classList.add('hidden');
-            
-            // Save tournament state
-            saveTournamentData();
-        }
-
-        function createQuarterFinals() {
-            const quarterFinals = document.getElementById('quarterFinals');
-            quarterFinals.innerHTML = '';
-
-            const matches = [
-                [1, 8], [2, 7], [3, 6], [4, 5]
-            ];
-
-            matches.forEach((match, index) => {
-                const matchDiv = document.createElement('div');
-                matchDiv.className = 'match';
-                matchDiv.innerHTML = `
-                    <div class="game-number">
-                        Quarterfinal ${index + 1}
-                    </div>
-                    <div class="team">
-                        <span class="team-name" id="q${index}_team1">${teams[match[0]]}</span>
-                        <input type="number" class="score-input" id="q${index}_score1" min="0" onchange="updateQuarterMatch(${index})">
-                    </div>
-                    <div class="vs">VS</div>
-                    <div class="team">
-                        <span class="team-name" id="q${index}_team2">${teams[match[1]]}</span>
-                        <input type="number" class="score-input" id="q${index}_score2" min="0" onchange="updateQuarterMatch(${index})">
-                    </div>
-                `;
-                quarterFinals.appendChild(matchDiv);
-            });
-        }
-
-        function updateQuarterMatch(matchIndex, skipSave = false) {
-            const score1 = parseInt(document.getElementById(`q${matchIndex}_score1`).value) || 0;
-            const score2 = parseInt(document.getElementById(`q${matchIndex}_score2`).value) || 0;
-            
-            if (score1 === 0 && score2 === 0) return;
-
-            const team1Element = document.getElementById(`q${matchIndex}_team1`);
-            const team2Element = document.getElementById(`q${matchIndex}_team2`);
-            const matchElement = team1Element.closest('.match');
-
-            // Determine winner
-            let winner, winnerTeam;
-            if (score1 > score2) {
-                winner = team1Element.textContent;
-                winnerTeam = getTeamNumberByName(winner);
-                team1Element.classList.add('winner');
-                team2Element.classList.remove('winner');
-            } else if (score2 > score1) {
-                winner = team2Element.textContent;
-                winnerTeam = getTeamNumberByName(winner);
-                team2Element.classList.add('winner');
-                team1Element.classList.remove('winner');
-            } else {
-                // Tie - no winner
-                team1Element.classList.remove('winner');
-                team2Element.classList.remove('winner');
-                matchElement.classList.remove('completed');
-                quarterResults[matchIndex] = null;
-                checkQuarterCompletion();
-                if (!skipSave) saveTournamentData();
-                return;
-            }
-
-            quarterResults[matchIndex] = { winner, winnerTeam, matchIndex };
-            matchElement.classList.add('completed');
-            
-            checkQuarterCompletion();
-            if (!skipSave) saveTournamentData();
-        }
-
-        function getTeamNumberByName(name) {
-            for (let num in teams) {
-                if (teams[num] === name) return parseInt(num);
-            }
-            return null;
-        }
-
-        function checkQuarterCompletion() {
-            const completedMatches = quarterResults.filter(result => result !== null && result !== undefined);
-            
-            if (completedMatches.length === 4) {
-                // All quarter finals completed, enable semi final options
-                document.getElementById('semiOption1').disabled = false;
-                document.getElementById('semiOption2').disabled = false;
-                document.getElementById('semiOption1').style.opacity = '1';
-                document.getElementById('semiOption2').style.opacity = '1';
-            } else {
-                // Disable semi final options
-                document.getElementById('semiOption1').disabled = true;
-                document.getElementById('semiOption2').disabled = true;
-                document.getElementById('semiOption1').style.opacity = '0.5';
-                document.getElementById('semiOption2').style.opacity = '0.5';
-                
-                // Clear semi finals
-                document.getElementById('semiFinals').innerHTML = '';
-                document.getElementById('final').innerHTML = '';
-                semiResults = [];
-                currentSemiFormat = 0;
-            }
-        }
-
-        function setSemiFinals(format) {
-            if (quarterResults.filter(r => r).length !== 4) {
-                alert('Please complete all quarter finals first!');
-                return;
-            }
-
-            currentSemiFormat = format;
-            
-            // Update button styles
-            document.getElementById('semiOption1').className = format === 1 ? 'btn btn-primary' : 'btn btn-secondary';
-            document.getElementById('semiOption2').className = format === 2 ? 'btn btn-primary' : 'btn btn-secondary';
-
-            const semiFinals = document.getElementById('semiFinals');
-            semiFinals.innerHTML = '';
-            semiResults = [];
-
-            // Sort quarter winners by their original team numbers
-            const sortedWinners = quarterResults.slice().sort((a, b) => a.winnerTeam - b.winnerTeam);
-
-            let matches;
-            if (format === 1) {
-                // 1st vs 3rd, 2nd vs 4th
-                matches = [
-                    [sortedWinners[0].winner, sortedWinners[2].winner],
-                    [sortedWinners[1].winner, sortedWinners[3].winner]
-                ];
-            } else {
-                // 1st vs 4th, 2nd vs 3rd
-                matches = [
-                    [sortedWinners[0].winner, sortedWinners[3].winner],
-                    [sortedWinners[1].winner, sortedWinners[2].winner]
-                ];
-            }
-
-            matches.forEach((match, index) => {
-                const matchDiv = document.createElement('div');
-                matchDiv.className = 'match';
-                matchDiv.innerHTML = `
-                    <div class="game-number">
-                        Semifinal ${index + 1}
-                    </div>
-                    <div class="team">
-                        <span class="team-name" id="s${index}_team1">${match[0]}</span>
-                        <input type="number" class="score-input" id="s${index}_score1" min="0" onchange="updateSemiMatch(${index})">
-                    </div>
-                    <div class="vs">VS</div>
-                    <div class="team">
-                        <span class="team-name" id="s${index}_team2">${match[1]}</span>
-                        <input type="number" class="score-input" id="s${index}_score2" min="0" onchange="updateSemiMatch(${index})">
-                    </div>
-                `;
-                semiFinals.appendChild(matchDiv);
-            });
-
-            // Clear final
-            document.getElementById('final').innerHTML = '';
-            saveTournamentData();
-        }
-
-        function updateSemiMatch(matchIndex, skipSave = false) {
-            const score1 = parseInt(document.getElementById(`s${matchIndex}_score1`).value) || 0;
-            const score2 = parseInt(document.getElementById(`s${matchIndex}_score2`).value) || 0;
-            
-            if (score1 === 0 && score2 === 0) return;
-
-            const team1Element = document.getElementById(`s${matchIndex}_team1`);
-            const team2Element = document.getElementById(`s${matchIndex}_team2`);
-            const matchElement = team1Element.closest('.match');
-
-            // Determine winner
-            let winner;
-            if (score1 > score2) {
-                winner = team1Element.textContent;
-                team1Element.classList.add('winner');
-                team2Element.classList.remove('winner');
-            } else if (score2 > score1) {
-                winner = team2Element.textContent;
-                team2Element.classList.add('winner');
-                team1Element.classList.remove('winner');
-            } else {
-                // Tie - no winner
-                team1Element.classList.remove('winner');
-                team2Element.classList.remove('winner');
-                matchElement.classList.remove('completed');
-                semiResults[matchIndex] = null;
-                checkSemiCompletion();
-                if (!skipSave) saveTournamentData();
-                return;
-            }
-
-            semiResults[matchIndex] = winner;
-            matchElement.classList.add('completed');
-            
-            checkSemiCompletion();
-            if (!skipSave) saveTournamentData();
-        }
-
-        function checkSemiCompletion() {
-            const completedSemis = semiResults.filter(result => result !== null && result !== undefined);
-            
-            if (completedSemis.length === 2) {
-                createFinal();
-            } else {
-                document.getElementById('final').innerHTML = '';
-            }
-        }
-
-        function createFinal() {
-            const final = document.getElementById('final');
-            const finalDiv = document.createElement('div');
-            finalDiv.className = 'match';
-            finalDiv.innerHTML = `
-                <div class="game-number">
-                    Final
-                </div>
-                <div class="team">
-                    <span class="team-name" id="f_team1">${semiResults[0]}</span>
-                    <input type="number" class="score-input" id="f_score1" min="0" onchange="updateFinal()">
-                </div>
-                <div class="vs">VS</div>
-                <div class="team">
-                    <span class="team-name" id="f_team2">${semiResults[1]}</span>
-                    <input type="number" class="score-input" id="f_score2" min="0" onchange="updateFinal()">
-                </div>
-            `;
-            final.innerHTML = '';
-            final.appendChild(finalDiv);
-            saveTournamentData();
-        }
-
-        function updateFinal(skipSave = false) {
-            const score1 = parseInt(document.getElementById('f_score1').value) || 0;
-            const score2 = parseInt(document.getElementById('f_score2').value) || 0;
-            
-            if (score1 === 0 && score2 === 0) return;
-
-            const team1Element = document.getElementById('f_team1');
-            const team2Element = document.getElementById('f_team2');
-            const matchElement = team1Element.closest('.match');
-
-            // Determine winner
-            let winner;
-            if (score1 > score2) {
-                winner = team1Element.textContent;
-                team1Element.classList.add('winner');
-                team2Element.classList.remove('winner');
-            } else if (score2 > score1) {
-                winner = team2Element.textContent;
-                team2Element.classList.add('winner');
-                team1Element.classList.remove('winner');
-            } else {
-                // Tie - no winner
-                team1Element.classList.remove('winner');
-                team2Element.classList.remove('winner');
-                matchElement.classList.remove('completed');
-                document.getElementById('winner').classList.add('hidden');
-                if (!skipSave) saveTournamentData();
-                return;
-            }
-
-            matchElement.classList.add('completed');
-            
-            // Show winner
-            document.getElementById('winnerName').textContent = winner;
-            document.getElementById('winner').classList.remove('hidden');
-            if (!skipSave) saveTournamentData();
-        }
-
-        function resetTournament() {
-            // Clear all team inputs
-            for (let i = 1; i <= 8; i++) {
-                document.getElementById(`team${i}`).value = '';
-            }
-            
-            // Hide tournament section
-            document.getElementById('tournament-section').classList.add('hidden');
-            
-            // Reset variables
-            teams = {};
-            quarterResults = [];
-            semiResults = [];
-            currentSemiFormat = 0;
-            
-            // Clear saved data
-            const dataScript = document.getElementById('tournament-data');
-            if (dataScript) {
-                dataScript.remove();
-            }
-        }
-    </script>
+  <script src="script.js"></script>
 </body>
 </html>
